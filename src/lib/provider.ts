@@ -20,26 +20,28 @@ export function createModel(model: string, opts: ModelOptions = {}) {
       return createAnthropic({ apiKey })(id);
     case "google":
       return createGoogleGenerativeAI({ apiKey })(id);
+    // OpenAI-compatible endpoints only implement Chat Completions; in AI SDK 7
+    // `provider(id)` defaults to the Responses API, so use `.chat(id)` here.
     case "openrouter":
       return createOpenAI({
         apiKey,
         baseURL: "https://openrouter.ai/api/v1",
         headers: { "X-Title": "ai-bench" },
-      })(id);
+      }).chat(id);
     case "groq":
       return createOpenAI({
         apiKey,
         baseURL: "https://api.groq.com/openai/v1",
-      })(id);
+      }).chat(id);
     case "ollama":
-      return createOpenAI({ baseURL: "http://localhost:11434/v1" })(id);
+      return createOpenAI({ baseURL: "http://localhost:11434/v1" }).chat(id);
     case "custom": {
       if (!opts.baseURL) {
         throw new Error(
           "Custom provider needs a base URL (OpenAI-compatible endpoint, e.g. https://host/v1)",
         );
       }
-      return createOpenAI({ apiKey, baseURL: opts.baseURL })(id);
+      return createOpenAI({ apiKey, baseURL: opts.baseURL }).chat(id);
     }
     default:
       throw new Error(`Unknown provider: "${provider}"`);
