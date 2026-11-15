@@ -24,3 +24,9 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
+
+# local tool state
+/.pi/
+/.unipi/
+/.codex/
+/.impeccable/
